@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✅ Dwatch QR Generator</title>
+    <!-- Multiple reliable CDNs as backup -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>window.qrCodeLib1Loaded = true;</script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js" onerror="loadBackupQR()"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #1d4ed8 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            max-width: 520px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            color: #1e293b;
+        }
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        input {
+            width: 100%;
+            padding: 20px 60px 20px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-size: 16px;
+            background: #f8fafc;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59,130,246,0.1);
+            background: white;
+        }
+        .char-count {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        .generate-btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            box-shadow: 0 10px 25px rgba(59,130,246,0.3);
+        }
+        .generate-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(59,130,246,0.4);
+        }
+        .generate-btn:active {
+            transform: translateY(-1px);
+        }
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .qr-section {
+            margin-top: 30px;
+            padding: 30px;
+            background: rgba(255,255,255,0.8);
+            border-radius: 24px;
+            display: none;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        #qrcode {
+            margin: 0 auto 25px;
+            display: block;
+            max-width: 300px !important;
+            max-height: 300px !important;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        .url-box {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 16px;
+            font-family: 'SF Mono', Monaco, Consolas, monospace;
+            font-size: 14px;
+            word-break: break-all;
+            border-left: 5px solid #3b82f6;
+            margin-bottom: 25px;
+            text-align: left;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .action-bar {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .action-btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .download-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+        }
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(16,185,129,0.4);
+        }
+        .copy-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(245,158,11,0.4);
+        }
+        .status {
+            padding: 16px 24px;
+            border-radius: 16px;
+            margin: 20px 0;
+            font-weight: 600;
+            font-size: 15px;
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .status.success {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        .status.error {
+            background: linear-gradient(135deg, #fef2f2 0%, #fecaca 100%);
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔍Dwatch QR Scanner</h1>
+        <p class="subtitle">Works with iPhone/Android cameras  ✅</p>
+        
+        <div class="input-wrapper">
+            <input type="text" id="urlInput" placeholder="https://google.com" value="https://google.com">
+            <div class="char-count" id="charCount">21/500</div>
+        </div>
+        
+        <div id="status" class="status"></div>
+        <button class="generate-btn" id="generateBtn">🚀 Generate QR</button>
+        
+        <div class="qr-section" id="qrSection">
+            <div id="qrcode"></div>
+            <div class="url-box" id="urlBox">https://google.com</div>
+            <div class="action-bar">
+                <a id="downloadLink" class="action-btn download-btn" download="qrcode.png">
+                    💾 Download PNG
+                </a>
+                <button class="action-btn copy-btn" onclick="copyUrl()">
+                    📋 Copy Link
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let qrCodeLibReady = false;
+        
+        // Wait for any QR library to load
+        function waitForQRLib() {
+            return new Promise((resolve) => {
+                const check = () => {
+                    if (typeof QRCode !== 'undefined' || window.qrCodeLib1Loaded) {
+                        qrCodeLibReady = true;
+                        resolve();
+                    } else {
+                        setTimeout(check, 100);
+                    }
+                };
+                check();
+            });
+        }
+
+        async function generateQRCode() {
+            const input = document.getElementById('urlInput');
+            const url = input.value.trim();
+            if (!url) return showStatus('Enter a URL first!', 'error');
+            
+            const btn = document.getElementById('generateBtn');
+            btn.disabled = true;
+            btn.textContent = 'Generating QR...';
+            
+            showStatus('Creating scannable QR code...', 'success');
+            
+            try {
+                await waitForQRLib();
+                
+                const qrElement = document.getElementById('qrcode');
+                qrElement.innerHTML = '';
+                
+                // Clear previous QR
+                if (qrElement.firstChild) {
+                    qrElement.removeChild(qrElement.firstChild);
+                }
+                
+                // Use whichever library loaded
+                if (typeof QRCode !== 'undefined') {
+                    // qrcodejs library
+                    new QRCode(qrElement, {
+                        text: url,
+                        width: 280,
+                        height: 280,
+                        colorDark: "#000000",
+                        colorLight: "#ffffff",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } else {
+                    // Native QRCode.toCanvas
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 280;
+                    canvas.height = 280;
+                    qrElement.appendChild(canvas);
+                    await QRCode.toCanvas(canvas, url, {
+                        width: 280,
+                        errorCorrectionLevel: 'H',
+                        margin: 2
+                    });
+                }
+                
+                // Update display and download
+                document.getElementById('urlBox').textContent = url;
+                const canvas = qrElement.querySelector('canvas') || qrElement.firstChild;
+                canvas.toBlob(blob => {
+                    const blobUrl = URL.createObjectURL(blob);
+                    document.getElementById('downloadLink').href = blobUrl;
+                });
+                
+                document.getElementById('qrSection').style.display = 'block';
+                document.getElementById('qrSection').scrollIntoView({behavior: 'smooth'});
+                
+                showStatus('✅ QR Ready! Test scan with camera now 📱', 'success');
+                
+            } catch (error) {
+                console.error('QR Error:', error);
+                showStatus('QR generation failed. Try shorter URL.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🚀 Generate & Test QR';
+            }
+        }
+
+        function showStatus(msg, type) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = msg;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+        }
+
+        function copyUrl() {
+            const url = document.getElementById('urlInput').value.trim();
+            navigator.clipboard.writeText(url).then(() => {
+                showStatus('✅ URL copied to clipboard!', 'success');
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = url;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showStatus('✅ URL copied!', 'success');
+            });
+        }
+
+        function loadBackupQR() {
+            // Fallback if main CDN fails
+            const script = document.createElement('script');
+            script.src = 'https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js';
+            document.head.appendChild(script);
+        }
+
+        // Event listeners
+        document.getElementById('urlInput').addEventListener('input', function() {
+            const len = this.value.length;
+            document.getElementById('charCount').textContent = `${len}/500`;
+        });
+
+        document.getElementById('urlInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateQRCode();
+        });
+
+        document.getElementById('generateBtn').addEventListener('click', generateQRCode);
+
+        // Auto demo
+        window.addEventListener('load', () => {
+            setTimeout(generateQRCode, 1200);
+        });
+    </script>
+</body>
+</html>

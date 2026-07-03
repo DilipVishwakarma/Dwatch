@@ -1,0 +1,16 @@
+Servo 
+
+php - php -S localhost:8000
+servo - ssh -R 80:localhost:8000 serveo.net
+subdomain - ssh -R myphpapp:80:localhost:8000 serveo.net
+
+
+ngrok
+ php - php -S 0.0.0.0:8000
+ngrok - ngrok http 8000
+
+
+cloud flare
+
+php -S localhost:8000
+cloudflared tunnel --url http://localhost:8000
